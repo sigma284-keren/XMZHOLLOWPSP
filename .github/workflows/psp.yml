@@ -1,0 +1,15 @@
+name: Build PSP
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: pspdev/pspdev:latest
+    steps:
+      - run: apk add --no-cache make cmake gmp mpc1 mpfr4
+      - uses: actions/checkout@v4
+      - run: psp-cmake -S . -B build && cmake --build build
+      - run: mkdir -p out/XMZHOLLOW && cp -r build/EBOOT.PBP data out/XMZHOLLOW/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XMZHOLLOW-PSP
+          path: out/
